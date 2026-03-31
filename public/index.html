@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aria — Wellness Companion</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ── Emergency overlay ──────────────────────────────────── -->
+  <div id="emergency-overlay" class="emergency-overlay hidden">
+    <div class="emergency-card">
+      <div class="emergency-header">
+        <span class="emergency-icon">🆘</span>
+        <h2>You're not alone — help is available right now</h2>
+      </div>
+      <p class="emergency-intro">If you're in crisis or concerned about your safety, please reach out to one of these services:</p>
+      <div id="emergency-resources" class="emergency-resources"></div>
+      <button id="emergency-close" class="emergency-close">I'm okay, continue session</button>
+    </div>
+  </div>
+
+  <!-- ── End-session confirmation modal ───────────────────────── -->
+  <div id="end-confirm-modal" class="end-confirm-modal hidden">
+    <div class="end-confirm-card">
+      <div class="end-confirm-icon">🌿</div>
+      <h2 class="end-confirm-title">End this session?</h2>
+      <p class="end-confirm-body">Your session notes will be generated and sent to you shortly. Take care of yourself.</p>
+      <div class="end-confirm-btns">
+        <button id="end-confirm-cancel" class="end-confirm-cancel">Continue session</button>
+        <button id="end-confirm-ok" class="end-confirm-ok">End session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Settings modal ─────────────────────────────────────── -->
+  <div id="settings-modal" class="settings-modal hidden">
+    <div class="settings-card">
+      <div class="settings-header">
+        <h2>Settings</h2>
+        <button id="settings-close" class="settings-close" aria-label="Close">✕</button>
+      </div>
+
+      <div class="settings-section">
+        <label for="lang-select" class="settings-label">Language</label>
+        <select id="lang-select" class="settings-select"></select>
+      </div>
+
+      <div class="settings-section">
+        <label for="voice-select" class="settings-label">Voice</label>
+        <select id="voice-select" class="settings-select"></select>
+      </div>
+
+      <div class="settings-section">
+        <label for="rate-slider" class="settings-label">
+          Speaking speed <span id="rate-value" class="settings-rate-value">1.0×</span>
+        </label>
+        <input id="rate-slider" type="range" min="0.5" max="2.0" step="0.1" value="1.0" class="rate-slider">
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+
+    <header class="header">
+      <h1 class="title">Aria</h1>
+      <p class="subtitle">Your Wellness Companion</p>
+      <p id="session-timer" class="session-timer"></p>
+      <p id="header-user" class="header-user"></p>
+      <div class="header-controls">
+        <button id="signout-btn" class="header-icon-btn" style="display:none" title="Sign out">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="main">
+
+      <!-- Avatar section -->
+      <div class="avatar-section" style="position:relative">
+
+        <button id="avatar-settings-btn" class="avatar-settings-btn" title="Settings" aria-label="Settings">⚙️</button>
+
+        <video id="avatar-video" class="avatar-video" autoplay loop muted playsinline></video>
+
+        <div id="avatar-face" class="avatar-face idle hidden">
+          <div class="pulse-ring"></div>
+          <div class="face">
+            <div class="hair"></div>
+            <div class="eyebrow left-eyebrow"></div>
+            <div class="eyebrow right-eyebrow"></div>
+            <div class="eye left-eye">
+              <div class="pupil"></div>
+              <div class="highlight"></div>
+            </div>
+            <div class="eye right-eye">
+              <div class="pupil"></div>
+              <div class="highlight"></div>
+            </div>
+            <div class="nose"></div>
+            <div class="mouth"></div>
+          </div>
+        </div>
+
+        <!-- State + mood row -->
+        <div class="state-mood-row">
+          <span id="state-label" class="state-label">Getting ready…</span>
+          <span id="mood-indicator" class="mood-indicator" title=""></span>
+        </div>
+
+        <!-- Active therapy method label (hidden in production) -->
+        <div id="method-label" class="method-label hidden"></div>
+
+        <!-- Mic level visualizer -->
+        <div id="mic-visualizer" class="mic-visualizer hidden">
+          <div id="mic-bar" class="mic-bar"></div>
+        </div>
+
+        <!-- Interrupt hint — shown only while Aria is speaking -->
+        <button id="interrupt-btn" class="interrupt-btn hidden">
+          ✋ Tap to speak
+        </button>
+
+      </div>
+
+      <!-- Live speech display (word-by-word) -->
+      <div id="speech-display" class="speech-display hidden">
+        <div id="speech-words" class="speech-words"></div>
+      </div>
+
+      <!-- Live interim transcription -->
+      <p id="user-text-live" class="user-text-live"></p>
+
+      <!-- Conversation history (collapsible) -->
+      <details id="chat-history-details" class="chat-history-details">
+        <summary class="chat-history-toggle">Conversation history</summary>
+        <div id="chat-timeline" class="chat-timeline"></div>
+      </details>
+
+    </main>
+
+    <!-- Controls -->
+    <footer class="footer">
+
+      <!-- Start overlay -->
+      <div id="start-overlay" class="start-overlay">
+        <button id="start-btn" class="start-btn">
+          <span>&#9654;&nbsp; Begin Session</span>
+        </button>
+      </div>
+
+      <!-- Main session controls (revealed after session starts) -->
+      <div id="session-controls" class="session-controls hidden">
+        <!-- Pause / Resume -->
+        <button id="speak-btn" class="speak-btn">
+          <span class="mic-icon" aria-hidden="true">⏸</span>
+          <span id="btn-label">Pause</span>
+        </button>
+
+        <!-- End session -->
+        <button id="end-session-btn" class="end-session-btn">
+          End Session
+        </button>
+      </div>
+
+      <p class="kbd-hint" id="kbd-hint" style="display:none">
+        Press <kbd>Space</kbd> to pause / resume
+      </p>
+
+      <p class="disclaimer">
+        Aria is an AI companion, not a licensed therapist.<br>
+        For emergencies call <strong>911</strong> or text/call <strong>988</strong>.
+      </p>
+
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

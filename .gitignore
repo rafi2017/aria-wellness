@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Environment variables — NEVER commit this
+.env
+
+# Local database files
+aria.db
+aria.db-shm
+aria.db-wal
+
+# Generated PDFs
+session_pdfs/
+
+# Source video files (already copied to public/videos/ for serving)
+Default avatar videos/
+
+# Claude Code local settings
+.claude/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor
+.vscode/
+.idea/

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aria — Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { overflow-y: auto; }
+
+    .dash-wrap {
+      min-height: 100vh;
+      padding: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .dash-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: 1rem;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .dash-logo   { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+    .dash-role   { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .dash-user   { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+    .dash-logout {
+      padding: 0.4rem 1rem;
+      background: transparent;
+      border: 1.5px solid var(--glass-border);
+      border-radius: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dash-logout:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Tabs */
+    .dash-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .dash-tab {
+      padding: 0.5rem 1.25rem;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 0.6rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dash-tab.active, .dash-tab:hover { border-color: var(--accent); color: var(--accent); background: rgba(78,136,180,0.08); }
+
+    /* Panels */
+    .dash-panel { display: none; }
+    .dash-panel.active { display: block; }
+
+    /* Card */
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: 1rem;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 1rem;
+    }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th    { text-align: left; padding: 0.5rem 0.75rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); border-bottom: 1px solid var(--glass-border); }
+    td    { padding: 0.65rem 0.75rem; border-bottom: 1px solid rgba(0,0,0,0.04); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(78,136,180,0.04); }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-blue   { background: rgba(59,130,246,0.12); color: #1d4ed8; }
+    .badge-green  { background: rgba(34,197,94,0.12);  color: #16a34a; }
+    .badge-purple { background: rgba(139,92,246,0.12); color: #7c3aed; }
+    .badge-gray   { background: rgba(100,116,139,0.12); color: #475569; }
+
+    .action-link {
+      padding: 0.3rem 0.7rem;
+      border-radius: 0.4rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid;
+      background: transparent;
+      transition: all 0.15s;
+      margin-right: 0.35rem;
+    }
+    .action-link-blue   { border-color: #3b82f6; color: #3b82f6; }
+    .action-link-blue:hover { background: #3b82f6; color: white; }
+    .action-link-green  { border-color: #22c55e; color: #22c55e; }
+    .action-link-green:hover { background: #22c55e; color: white; }
+    .action-link-red    { border-color: #ef4444; color: #ef4444; }
+    .action-link-red:hover { background: #ef4444; color: white; }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Session detail panel */
+    #session-detail { display: none; }
+    #session-detail.open { display: block; }
+
+    .session-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .session-list-item:last-child { border-bottom: none; }
+    .session-date { font-weight: 600; font-size: 0.9rem; color: var(--text); }
+    .session-meta { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* Note viewer */
+    .note-section { margin-bottom: 1.25rem; }
+    .note-section h3 { font-size: 0.85rem; font-weight: 700; color: var(--accent); margin: 0 0 0.4rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .note-section p  { font-size: 0.875rem; color: var(--text); line-height: 1.6; margin: 0; white-space: pre-wrap; }
+
+    /* Admin form */
+    .admin-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .admin-form .span2 { grid-column: 1 / -1; }
+    .admin-form label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 0.25rem; }
+    .admin-form input, .admin-form select {
+      width: 100%; padding: 0.55rem 0.8rem;
+      border: 1.5px solid var(--glass-border);
+      border-radius: 0.5rem;
+      font-size: 0.9rem;
+      background: rgba(255,255,255,0.8);
+      color: var(--text);
+      box-sizing: border-box;
+    }
+    .admin-form input:focus, .admin-form select:focus { outline: none; border-color: var(--accent); }
+    .admin-submit {
+      padding: 0.6rem 1.25rem;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .admin-msg { font-size: 0.85rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; margin-top: 0.5rem; display: none; }
+    .admin-msg.ok  { background: rgba(34,197,94,0.1); color: #15803d; display: block; }
+    .admin-msg.err { background: rgba(239,68,68,0.1); color: #dc2626; display: block; }
+
+    .spinner {
+      display: inline-block;
+      width: 1rem; height: 1rem;
+      border: 2px solid rgba(78,136,180,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 0.4rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .notes-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+  </style>
+</head>
+<body>
+  <div class="dash-wrap">
+
+    <div class="dash-header">
+      <div>
+        <div class="dash-logo">Aria</div>
+        <div class="dash-role" id="dash-role-label">Dashboard</div>
+      </div>
+      <div style="text-align:right">
+        <div class="dash-user" id="dash-user-name"></div>
+        <div class="dash-role" id="dash-user-email"></div>
+      </div>
+      <button class="dash-logout" id="logout-btn">Sign Out</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="dash-tabs" id="dash-tabs">
+      <button class="dash-tab active" data-panel="clients">Clients</button>
+      <button class="dash-tab" data-panel="admin" id="tab-admin" style="display:none">Admin</button>
+    </div>
+
+    <!-- Clients panel -->
+    <div class="dash-panel active" id="panel-clients">
+
+      <!-- Client list -->
+      <div class="card" id="client-list-card">
+        <p class="card-title">My Clients</p>
+        <div id="client-list-body">
+          <div class="empty-state"><span class="spinner"></span> Loading…</div>
+        </div>
+      </div>
+
+      <!-- Session list (shown when client selected) -->
+      <div class="card" id="session-list-card" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <p class="card-title" style="margin:0" id="session-list-title">Sessions</p>
+          <button class="action-link action-link-blue" id="back-to-clients">← Back</button>
+        </div>
+        <div id="session-list-body">
+          <div class="empty-state">No sessions yet.</div>
+        </div>
+      </div>
+
+      <!-- Session notes viewer -->
+      <div class="card" id="notes-card" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <p class="card-title" style="margin:0">Session Notes</p>
+          <button class="action-link action-link-blue" id="back-to-sessions">← Back</button>
+        </div>
+        <div id="notes-body"></div>
+        <div class="notes-actions" id="notes-actions"></div>
+      </div>
+
+    </div>
+
+    <!-- Admin panel -->
+    <div class="dash-panel" id="panel-admin">
+
+      <div class="card">
+        <p class="card-title">Create Therapist or Admin Account</p>
+        <form class="admin-form" id="create-user-form">
+          <div>
+            <label>First Name</label>
+            <input type="text" id="cu-first" placeholder="First" required>
+          </div>
+          <div>
+            <label>Last Name</label>
+            <input type="text" id="cu-last" placeholder="Last" required>
+          </div>
+          <div>
+            <label>Email</label>
+            <input type="email" id="cu-email" placeholder="therapist@example.com" required>
+          </div>
+          <div>
+            <label>Password</label>
+            <input type="password" id="cu-password" placeholder="Min 8 characters" required minlength="8">
+          </div>
+          <div>
+            <label>Role</label>
+            <select id="cu-role">
+              <option value="therapist">Therapist</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button type="submit" class="admin-submit">Create Account</button>
+          </div>
+          <div class="span2 admin-msg" id="cu-msg"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <p class="card-title">All Users</p>
+        <div id="all-users-body">
+          <div class="empty-state"><span class="spinner"></span> Loading…</div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
